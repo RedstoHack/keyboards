@@ -26,6 +26,6 @@ echo "▸ Installing Rust Android targets for the toolchain pinned by libsignal 
 ( cd "$DEST" && rustup target add aarch64-linux-android armv7-linux-androideabi )
 
 echo "▸ Building libsignal JNI shared libs for Android …"
-( cd "$DEST" && ./java/build_jni.sh android )
+( cd "$DEST" && ./java/build_jni.sh android-arm64 android-armv7 )
 ls -l "$DEST"/java/android/src/main/jniLibs/*/libsignal_jni.so
 echo "✓ libsignal ready."
