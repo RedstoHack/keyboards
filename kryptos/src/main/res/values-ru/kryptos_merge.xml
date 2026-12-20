@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kryptos_keyboard_settings_hint">Раскладки, языки, размер клавиш, вибрация, подсказки и кнопки панели настраиваются в настройках HeliBoard. Кнопки шифрования и расшифровки находятся на верхней панели клавиатуры (Настройки → Панель инструментов).</string>
+    <string name="kr_state_on">вкл</string>
+    <string name="kr_state_off">выкл</string>
+    <string name="kryptos_pick_profile">Профиль</string>
+    <string name="kr_toolbar_files">Зашифрованные файлы</string>
+</resources>

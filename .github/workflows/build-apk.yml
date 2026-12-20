@@ -1,0 +1,65 @@
+name: Build HeliBoard + Kryptos APK
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Native build tools for libsignal
+        run: sudo apt-get update && sudo apt-get install -y cmake build-essential clang libclang-dev protobuf-compiler libprotobuf-dev
+
+      - name: Install Android NDK (the one HeliBoard and libsignal both use)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.0.13004108"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.0.13004108" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/28.0.13004108" >> "$GITHUB_ENV"
+
+      - name: Rust (toolchain is pinned by libsignal itself)
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add aarch64-linux-android armv7-linux-androideabi
+
+      - name: Cache libsignal build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ThirdParty/libsignal
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: libsignal-v0.108.8-${{ hashFiles('patches/*.patch', 'scripts/setup-libsignal.sh') }}
+
+      - name: Build libsignal (JNI)
+        run: scripts/setup-libsignal.sh
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HeliBoard-Kryptos-debug
+          path: app/build/outputs/apk/debug/*.apk
+
+      - name: Archive reports for failed job
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: '*/build/reports'

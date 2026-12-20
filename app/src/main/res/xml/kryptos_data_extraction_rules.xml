@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: keep Kryptos keys, chats, files and settings out of cloud backup and device transfer. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="kryptos" />
+        <exclude domain="file" path="kryptos-history" />
+        <exclude domain="file" path="kryptos-files" />
+        <exclude domain="sharedpref" path="kryptos.settings.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="kryptos" />
+        <exclude domain="file" path="kryptos-history" />
+        <exclude domain="file" path="kryptos-files" />
+        <exclude domain="sharedpref" path="kryptos.settings.xml" />
+    </device-transfer>
+</data-extraction-rules>

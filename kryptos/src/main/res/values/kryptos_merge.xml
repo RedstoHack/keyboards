@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kryptos_app_label">Kryptos</string>
+    <string name="kryptos_keyboard_settings_hint">Layouts, languages, key size, haptics, suggestions and the toolbar buttons are configured in HeliBoard settings. Encryption and decryption buttons live in the keyboard toolbar (Settings → Toolbar).</string>
+    <string name="kr_state_on">on</string>
+    <string name="kr_state_off">off</string>
+    <string name="kryptos_pick_profile">Profile</string>
+    <string name="kr_toolbar_files">Encrypted files</string>
+</resources>
