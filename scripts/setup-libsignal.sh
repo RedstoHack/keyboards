@@ -20,6 +20,11 @@ else
   echo "▸ libsignal already present at $DEST — skipping clone."
 fi
 
+echo "▸ Installing Rust Android targets for the toolchain pinned by libsignal …"
+# run inside the libsignal checkout so rustup picks the version from its rust-toolchain file
+( cd "$DEST" && rustup show active-toolchain >/dev/null 2>&1 || true )
+( cd "$DEST" && rustup target add aarch64-linux-android armv7-linux-androideabi )
+
 echo "▸ Building libsignal JNI shared libs for Android …"
 ( cd "$DEST" && ./java/build_jni.sh android )
 ls -l "$DEST"/java/android/src/main/jniLibs/*/libsignal_jni.so
