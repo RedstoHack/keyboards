@@ -12,3 +12,8 @@
 # after upgrading to gradle 8, stack traces contain "unknown source"
 -keepattributes SourceFile,LineNumberTable
 -dontobfuscate
+
+
+# Kryptos UI (Compose) pulls in androidx.window, whose vendor extension classes are optional (foldables)
+-dontwarn androidx.window.extensions.**
+-dontwarn androidx.window.sidecar.**
