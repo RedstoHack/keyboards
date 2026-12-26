@@ -174,6 +174,21 @@ object SignalService {
         }
     }
 
+    /** Unlock a passphrase-protected profile and switch to it. */
+    fun unlockAndSwitch(id: String, passphrase: CharArray): Boolean = synchronized(lock) {
+        val p = profiles.value.firstOrNull { it.id == id } ?: return false
+        val ok = try {
+            com.kryptos.android.store.ProfileCrypto.unlock(p, passphrase)
+        } catch (t: Throwable) {
+            false
+        }
+        if (!ok) return false
+        clearUnavailable(id)
+        switchTo(id)
+    }
+
+    fun profileLocked(id: String): Boolean = !com.kryptos.android.store.ProfileCrypto.isUnlocked(id)
+
     fun switchTo(id: String): Boolean = synchronized(lock) {
         if (profiles.value.none { it.id == id }) return false
         if (initialized && currentID.value == id) return true
@@ -185,18 +200,30 @@ object SignalService {
         }
         CachePurge.purgeAll()
         adopt(id, loaded)
+        com.kryptos.android.store.ProfileCrypto.lockAllExcept(id)
         clearUnavailable(id)
         persistIndex()
         true
     }
 
-    fun createProfile(name: String): Profile? = synchronized(lock) {
+    fun createProfile(
+        name: String,
+        cipher: com.kryptos.android.store.ProfileCipher = com.kryptos.android.store.ProfileCipher.BUILTIN,
+        passphrase: CharArray? = null,
+        argon: com.kryptos.android.store.Argon2Settings = com.kryptos.android.store.Argon2Settings(),
+    ): Profile? = synchronized(lock) {
         val trimmed = name.trim()
-        val profile = Profile(name = trimmed.ifEmpty { defaultProfileName(profiles.value.size + 1) })
+        val base = Profile(name = trimmed.ifEmpty { defaultProfileName(profiles.value.size + 1) })
+        val profile = try {
+            com.kryptos.android.store.ProfileCrypto.prepareNew(base, cipher, passphrase, argon)
+        } catch (t: Throwable) {
+            return null
+        }
         val loaded = try {
             readProfile(profile.id)
         } catch (t: Throwable) {
             runCatching { wipeStorage(profile.id) }
+            com.kryptos.android.store.ProfileCrypto.unregister(profile.id)
             return null
         }
         CachePurge.purgeAll()
@@ -230,6 +257,8 @@ object SignalService {
     fun deleteProfile(id: String): Boolean = synchronized(lock) {
         CachePurge.purgeAll()
         wipeStorage(id)
+        SecureStore.delete("pkey.$id")
+        com.kryptos.android.store.ProfileCrypto.unregister(id)
         clearUnavailable(id)
         var list = profiles.value.filter { it.id != id }
         if (list.isEmpty()) list = listOf(Profile(name = defaultProfileName(1)))

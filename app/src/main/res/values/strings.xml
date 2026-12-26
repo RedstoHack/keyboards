@@ -1330,5 +1330,6 @@ New dictionary:
     <string name="kryptos_stego" tools:keep="@string/kryptos_stego">Hide message in text</string>
     <string name="kryptos_send" tools:keep="@string/kryptos_send">Send after encrypt</string>
     <string name="kryptos_files" tools:keep="@string/kryptos_files">Encrypted files</string>
+    <string name="kryptos_compose" tools:keep="@string/kryptos_compose">Private compose field</string>
     <string name="kryptos_app" tools:keep="@string/kryptos_app">Kryptos manager</string>
 </resources>

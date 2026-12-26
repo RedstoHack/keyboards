@@ -5,4 +5,24 @@
     <string name="kr_state_off">выкл</string>
     <string name="kryptos_pick_profile">Профиль</string>
     <string name="kr_toolbar_files">Зашифрованные файлы</string>
+
+    <string name="kr_pc_title">Шифрование хранилища</string>
+    <string name="kr_pc_builtin">Встроенное</string>
+    <string name="kr_pc_use_pass">Защитить парольной фразой (Argon2)</string>
+    <string name="kr_pc_pass_hint">Парольная фраза</string>
+    <string name="kr_pc_pass_sub">Ключ выводится из парольной фразы. Без неё профиль не открыть. Запрашивается снова после переключения профилей.</string>
+    <string name="kr_pc_nopass_sub">Используется случайный ключ, защищённый Android Keystore.</string>
+    <string name="kr_argon_title">Настройки Argon2</string>
+    <string name="kr_argon_memory">Память, МиБ (8–512)</string>
+    <string name="kr_argon_iter">Итерации (1–20)</string>
+    <string name="kr_argon_par">Параллелизм (1–8)</string>
+    <string name="kr_pc_locked">Профиль «%1$s» защищён. Введите парольную фразу.</string>
+    <string name="kr_pc_unlock">Открыть</string>
+    <string name="kr_pc_wrong">Неверная парольная фраза</string>
+    <string name="kryptos_settings_open">Шифрование Kryptos</string>
+    <string name="kryptos_settings_open_sub">Контакты, профили, ключи, файлы, шифрование хранилища</string>
+
+    <string name="kr_compose_default">Приватное поле ввода по умолчанию</string>
+    <string name="kr_compose_default_sub">Текст набирается в поле внутри клавиатуры, поэтому мессенджеры не видят и не сохраняют черновики незашифрованного сообщения. В чат попадает только шифротекст.</string>
+    <string name="kr_compose_hint">Сообщение (остаётся внутри клавиатуры)</string>
 </resources>

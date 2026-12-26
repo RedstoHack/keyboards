@@ -164,6 +164,7 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.KRYPTOS_SEND -> R.drawable.ic_kryptos_send
                     ToolbarKey.KRYPTOS_FILES -> R.drawable.ic_kryptos_files
                     ToolbarKey.KRYPTOS_APP -> R.drawable.ic_kryptos_app
+                    ToolbarKey.KRYPTOS_COMPOSE -> R.drawable.ic_kryptos_compose
                 })
             }
         } }
@@ -235,6 +236,7 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.KRYPTOS_SEND -> R.drawable.ic_kryptos_send
                     ToolbarKey.KRYPTOS_FILES -> R.drawable.ic_kryptos_files
                     ToolbarKey.KRYPTOS_APP -> R.drawable.ic_kryptos_app
+                    ToolbarKey.KRYPTOS_COMPOSE -> R.drawable.ic_kryptos_compose
                 })
             }
         } }
@@ -306,6 +308,7 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.KRYPTOS_SEND -> R.drawable.ic_kryptos_send
                     ToolbarKey.KRYPTOS_FILES -> R.drawable.ic_kryptos_files
                     ToolbarKey.KRYPTOS_APP -> R.drawable.ic_kryptos_app
+                    ToolbarKey.KRYPTOS_COMPOSE -> R.drawable.ic_kryptos_compose
                 })
             }
         } }

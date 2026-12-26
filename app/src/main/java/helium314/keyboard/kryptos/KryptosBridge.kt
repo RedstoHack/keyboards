@@ -21,26 +21,77 @@ object KryptosBridge {
     fun attach(ime: LatinIME) {
         val h = object : KeyboardCrypto.Host {
             override val dialogContext: Context get() = getPlatformDialogThemeContext(ime)
-            override fun inputConnection(): InputConnection? = ime.currentInputConnection
+            override fun inputConnection(): InputConnection? = ime.kryptosRealInputConnection()
             override fun editorInfo(): EditorInfo? = ime.currentInputEditorInfo
             override fun windowToken(): IBinder? = ime.kryptosWindowToken()
             override fun prepareEdit() = ime.kryptosPrepareEdit()
             override fun keyboardTop(): Int = ime.kryptosKeyboardTop()
             override fun refreshToolbar() = ime.kryptosRefreshToolbar()
+            override fun composeActive(): Boolean = ComposeField.on
+            override fun composeText(): String = ComposeField.text()
+            override fun composeClear() = ComposeField.clear()
         }
         host = h
+        ime_ = ime
         KeyboardCrypto.attach(h)
+    }
+
+    private var ime_: LatinIME? = null
+    private var switching = false
+
+    fun currentIme(): LatinIME? = ime_
+
+    @JvmStatic fun composeConnection(ime: LatinIME): InputConnection? = ComposeField.connection(ime)
+
+    @JvmStatic fun composeActive(): Boolean = ComposeField.on
+
+    fun isComposeOn(): Boolean = ComposeField.on
+
+    fun toggleCompose() {
+        val ime = ime_ ?: return
+        if (isPasswordField(ime.currentInputEditorInfo)) return
+        val want = !ComposeField.on
+        runCatching { com.kryptos.android.signal.AppSettingsStore.keyboardCompose = want }
+        switching = true
+        try {
+            ime.kryptosPrepareEdit()
+            ComposeField.set(ime, want)
+            ime.kryptosRestartInput()
+        } finally {
+            switching = false
+        }
+        ime.kryptosRefreshToolbar()
+    }
+
+    private fun isPasswordField(info: EditorInfo?): Boolean {
+        val t = info?.inputType ?: return false
+        val cls = t and android.text.InputType.TYPE_MASK_CLASS
+        val v = t and android.text.InputType.TYPE_MASK_VARIATION
+        return (cls == android.text.InputType.TYPE_CLASS_TEXT && (v == android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+            v == android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD || v == android.text.InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD)) ||
+            (cls == android.text.InputType.TYPE_CLASS_NUMBER && v == android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD)
     }
 
     @JvmStatic
     fun detach() {
+        ime_ = null
         host?.let { KeyboardCrypto.detach(it) }
         host = null
     }
 
-    @JvmStatic fun onStartInput(info: EditorInfo?) = KeyboardCrypto.onInputStarted(info)
+    @JvmStatic fun onStartInput(info: EditorInfo?) {
+        KeyboardCrypto.onInputStarted(info)
+        if (!switching) ComposeField.onInputStarted(info?.packageName)
+    }
 
-    @JvmStatic fun onStartInputView(ime: LatinIME) = KeyboardCrypto.onInputViewShown(ime)
+    @JvmStatic fun onStartInputView(ime: LatinIME) {
+        KeyboardCrypto.onInputViewShown(ime)
+        if (switching) return
+        val wanted = runCatching { com.kryptos.android.signal.AppSettingsStore.keyboardCompose }.getOrDefault(false) &&
+            !isPasswordField(ime.currentInputEditorInfo)
+        ComposeField.setInitial(wanted)
+        ime.window?.window?.decorView?.post { ComposeField.refresh(ime) }
+    }
 
     @JvmStatic fun onFinishInputView() = KeyboardCrypto.onInputFinished()
 
@@ -55,6 +106,7 @@ object KryptosBridge {
         if (host == null) return true
         runCatching {
             when (code) {
+                KeyCode.KRYPTOS_COMPOSE -> toggleCompose()
                 KeyCode.KRYPTOS_ENCRYPT -> KeyboardCrypto.encrypt()
                 KeyCode.KRYPTOS_DECRYPT -> KeyboardCrypto.decrypt()
                 KeyCode.KRYPTOS_CONTACT -> KeyboardCrypto.chooseContact()

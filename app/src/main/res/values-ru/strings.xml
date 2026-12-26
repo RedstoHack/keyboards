@@ -561,5 +561,6 @@
     <string name="kryptos_stego" tools:keep="@string/kryptos_stego">Скрыть сообщение в тексте</string>
     <string name="kryptos_send" tools:keep="@string/kryptos_send">Отправлять после шифрования</string>
     <string name="kryptos_files" tools:keep="@string/kryptos_files">Зашифрованные файлы</string>
+    <string name="kryptos_compose" tools:keep="@string/kryptos_compose">Приватное поле ввода</string>
     <string name="kryptos_app" tools:keep="@string/kryptos_app">Менеджер Kryptos</string>
 </resources>

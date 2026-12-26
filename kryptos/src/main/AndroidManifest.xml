@@ -44,17 +44,12 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:exported="true"
             android:label="@string/kryptos_app_label"
-            android:icon="@drawable/ic_kryptos_launcher"
             android:taskAffinity=""
             android:theme="@style/Theme.Kryptos"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="helium314.keyboard.kryptos.OPEN" />
                 <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 

@@ -1,4 +1,0 @@
-include ':app'
-include ':kryptos'
-include ':libsignal'
-include ':tools:make-emoji-keys'

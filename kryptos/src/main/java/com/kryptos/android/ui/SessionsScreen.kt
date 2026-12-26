@@ -1681,6 +1681,15 @@ private fun ProfilesSheet(onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     val currentID by SignalService.currentID.collectAsState()
     var newName by remember { mutableStateOf("") }
+    var cipherIdx by remember { mutableStateOf(0) }
+    var usePass by remember { mutableStateOf(false) }
+    var passText by remember { mutableStateOf("") }
+    var argonVariant by remember { mutableStateOf(0) }
+    var argonMem by remember { mutableStateOf("64") }
+    var argonIter by remember { mutableStateOf("3") }
+    var argonPar by remember { mutableStateOf("2") }
+    var unlockTarget by remember { mutableStateOf<com.kryptos.android.signal.Profile?>(null) }
+    var unlockWrong by remember { mutableStateOf(false) }
     var confirmRegenerate by remember { mutableStateOf(false) }
     var actionError by remember { mutableStateOf<String?>(null) }
     val current = profiles.firstOrNull { it.id == currentID }
@@ -1705,6 +1714,11 @@ private fun ProfilesSheet(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .quietClickable {
                             actionError = null
+                            if (p.id != currentID && SignalService.profileLocked(p.id)) {
+                                unlockWrong = false
+                                unlockTarget = p
+                                return@quietClickable
+                            }
                             scope.launch {
                                 val ok = withContext(Dispatchers.Default + NonCancellable) {
                                     runCatching { SignalService.switchTo(p.id) }.getOrDefault(false)
@@ -1765,16 +1779,99 @@ private fun ProfilesSheet(onDismiss: () -> Unit) {
                     filled = true,
                 ) {
                     val name = newName
+                    val cipher = com.kryptos.android.store.ProfileCipher.entries[cipherIdx]
+                    val pass = if (cipher != com.kryptos.android.store.ProfileCipher.BUILTIN && usePass && passText.isNotEmpty()) {
+                        passText.toCharArray()
+                    } else {
+                        null
+                    }
+                    val argon = com.kryptos.android.store.Argon2Settings(
+                        variant = listOf("id", "i", "d")[argonVariant],
+                        memoryMiB = argonMem.toIntOrNull() ?: 64,
+                        iterations = argonIter.toIntOrNull() ?: 3,
+                        parallelism = argonPar.toIntOrNull() ?: 2,
+                    )
                     newName = ""
+                    passText = ""
                     actionError = null
                     scope.launch {
                         val created = withContext(Dispatchers.Default + NonCancellable) {
-                            runCatching { SignalService.createProfile(name) }.getOrNull()
+                            runCatching { SignalService.createProfile(name, cipher, pass, argon) }.getOrNull()
                         }
+                        pass?.fill('\u0000')
                         if (created == null) actionError = name
                     }
                 }
             }
+            Spacer(Modifier.height(12.dp))
+            FieldLabel(stringResource(R.string.kr_pc_title).uppercase())
+            Spacer(Modifier.height(6.dp))
+            val cipherNames = com.kryptos.android.store.ProfileCipher.entries.map {
+                if (it == com.kryptos.android.store.ProfileCipher.BUILTIN) stringResource(R.string.kr_pc_builtin) else it.title
+            }
+            cipherNames.chunked(2).forEachIndexed { row, names ->
+                if (row > 0) Spacer(Modifier.height(6.dp))
+                KSegmented(names, (cipherIdx - row * 2).takeIf { it in names.indices } ?: -1, { cipherIdx = row * 2 + it })
+            }
+            if (cipherIdx != 0) {
+                Spacer(Modifier.height(8.dp))
+                ToggleRow(
+                    stringResource(R.string.kr_pc_use_pass), usePass, { usePass = it },
+                    subtitle = stringResource(if (usePass) R.string.kr_pc_pass_sub else R.string.kr_pc_nopass_sub),
+                )
+                if (usePass) {
+                    Spacer(Modifier.height(6.dp))
+                    KTextField(
+                        passText, { passText = it },
+                        Modifier.fillMaxWidth(),
+                        placeholder = stringResource(R.string.kr_pc_pass_hint),
+                        password = true,
+                        maxLines = 1,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    FieldLabel(stringResource(R.string.kr_argon_title).uppercase())
+                    Spacer(Modifier.height(6.dp))
+                    KSegmented(listOf("Argon2id", "Argon2i", "Argon2d"), argonVariant, { argonVariant = it })
+                    val numeric = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    KTextField(
+                        argonMem, { argonMem = it.filter(Char::isDigit).take(4) }, Modifier.fillMaxWidth(),
+                        placeholder = stringResource(R.string.kr_argon_memory), maxLines = 1, keyboardOptions = numeric,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    KTextField(
+                        argonIter, { argonIter = it.filter(Char::isDigit).take(2) }, Modifier.fillMaxWidth(),
+                        placeholder = stringResource(R.string.kr_argon_iter), maxLines = 1, keyboardOptions = numeric,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    KTextField(
+                        argonPar, { argonPar = it.filter(Char::isDigit).take(1) }, Modifier.fillMaxWidth(),
+                        placeholder = stringResource(R.string.kr_argon_par), maxLines = 1, keyboardOptions = numeric,
+                    )
+                }
+            }
+        }
+
+        unlockTarget?.let { p ->
+            PassphraseDialog(
+                title = stringResource(R.string.kr_pc_locked, p.name),
+                placeholder = stringResource(R.string.kr_pc_pass_hint),
+                confirmLabel = stringResource(R.string.kr_pc_unlock),
+                wrong = if (unlockWrong) stringResource(R.string.kr_pc_wrong) else null,
+                onConfirm = { text ->
+                    scope.launch {
+                        val chars = text.toCharArray()
+                        val ok = withContext(Dispatchers.Default + NonCancellable) {
+                            runCatching { SignalService.unlockAndSwitch(p.id, chars) }.getOrDefault(false)
+                        }
+                        chars.fill('\u0000')
+                        if (ok) unlockTarget = null else unlockWrong = true
+                    }
+                },
+                onDismiss = { unlockTarget = null },
+            )
         }
 
         renameProfile?.let { p ->

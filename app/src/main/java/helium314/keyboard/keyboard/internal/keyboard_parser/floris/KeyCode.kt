@@ -195,9 +195,10 @@ object KeyCode {
     const val KRYPTOS_FILES =             -10067
     const val KRYPTOS_APP =               -10068
     const val KRYPTOS_AUTO_DECRYPT =      -10069
+    const val KRYPTOS_COMPOSE =           -10070
 
     /** true for all Kryptos toolbar action codes */
-    @JvmStatic fun isKryptos(code: Int) = code in KRYPTOS_AUTO_DECRYPT..KRYPTOS_ENCRYPT
+    @JvmStatic fun isKryptos(code: Int) = code in KRYPTOS_COMPOSE..KRYPTOS_ENCRYPT
 
     // Valid in popups and for toolbar key long press only
     const val KEY_REPEAT =                -11000
@@ -227,7 +228,7 @@ object KeyCode {
         SEND_INTENT_THREE, EMOJI_SEARCH, INLINE_EMOJI_SEARCH_DONE, META_LOCK,
         BACKGROUND_GATHERING, BACKGROUND_GATHERING_TEMP_OFF, DPAD,
         KRYPTOS_ENCRYPT, KRYPTOS_DECRYPT, KRYPTOS_CONTACT, KRYPTOS_PROFILE, KRYPTOS_STEGO, KRYPTOS_STEGO_MODE,
-        KRYPTOS_SEND, KRYPTOS_FILES, KRYPTOS_APP, KRYPTOS_AUTO_DECRYPT,
+        KRYPTOS_SEND, KRYPTOS_FILES, KRYPTOS_APP, KRYPTOS_AUTO_DECRYPT, KRYPTOS_COMPOSE,
         -> this
 
         KEY_REPEAT if (longPress) -> this

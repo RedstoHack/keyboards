@@ -52,6 +52,10 @@ object KeyboardCrypto {
         fun keyboardTop(): Int
         /** re-read the state of toggle buttons in the toolbar */
         fun refreshToolbar()
+        /** true while text is typed into the keyboard's own private compose field */
+        fun composeActive(): Boolean = false
+        fun composeText(): String = ""
+        fun composeClear() {}
     }
 
     private const val FIELD_READ_MAX = 100_000
@@ -249,6 +253,15 @@ object KeyboardCrypto {
         if (cryptoLocked()) return
         val contact = currentRecipient()
         if (contact == null) { flash(context().getString(R.string.kb_no_contacts)); return }
+        if (h.composeActive()) {
+            val draft = h.composeText()
+            if (draft.isBlank()) { flash(context().getString(R.string.kb_nothing_to_encrypt)); return }
+            if (h.inputConnection() == null) return
+            val stego = runCatching { AppSettingsStore.resolvedStegoLanguage() != null }.getOrDefault(false)
+            busy = true
+            encryptAndPlace(draft, contact, fieldToken(), stego, 0L, null, compose = true)
+            return
+        }
         val ic = h.inputConnection() ?: return
         h.prepareEdit()
         val harvested = harvest(ic)
@@ -311,7 +324,8 @@ object KeyboardCrypto {
         target: FieldToken?,
         stegoWanted: Boolean,
         @Suppress("UNUSED_PARAMETER") unused: Long,
-        @Suppress("UNUSED_PARAMETER") origin: Harvest,
+        @Suppress("UNUSED_PARAMETER") origin: Harvest?,
+        compose: Boolean = false,
     ) {
         crypto.execute {
             val outcome = runCatching { SignalService.encryptTo(plain, contact.chat) }
@@ -322,7 +336,8 @@ object KeyboardCrypto {
                 val ic = host?.inputConnection()
                 outcome.onSuccess { sealed ->
                     val armored = sealed.armored
-                    if (ic != null && sameField(target) && fieldIsEmpty(ic)) {
+                    if (compose) host?.composeClear()
+                    if (ic != null && sameField(target) && (compose || fieldIsEmpty(ic))) {
                         ic.commitText(armored, 1)
                         flash(context().getString(if (plainToken) R.string.kb_stego_unavailable else R.string.kb_encrypted))
                         sendEncrypted(armored)
@@ -332,7 +347,7 @@ object KeyboardCrypto {
                     }
                 }.onFailure {
                     // nothing was sent: give the user's text back
-                    if (ic != null && sameField(target)) ic.commitText(plain, 1)
+                    if (!compose && ic != null && sameField(target)) ic.commitText(plain, 1)
                     flash(context().getString(if (keysLocked) R.string.storage_unavailable else R.string.encrypt_failed))
                 }
             }

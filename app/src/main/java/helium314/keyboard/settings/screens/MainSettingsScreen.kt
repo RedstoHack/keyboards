@@ -70,6 +70,18 @@ fun MainSettingsScreen(
                     onClick = onClickAppearance,
                     icon = R.drawable.ic_settings_appearance
                 ) { NextScreenIcon() }
+                val kryptosContext = LocalContext.current
+                Preference(
+                    name = stringResource(com.kryptos.android.R.string.kryptos_settings_open),
+                    description = stringResource(com.kryptos.android.R.string.kryptos_settings_open_sub),
+                    onClick = {
+                        kryptosContext.startActivity(
+                            android.content.Intent(kryptosContext, com.kryptos.android.ui.MainActivity::class.java)
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    },
+                    icon = R.drawable.ic_kryptos_app
+                ) { NextScreenIcon() }
                 Preference(
                     name = stringResource(R.string.settings_screen_toolbar),
                     onClick = onClickToolbar,

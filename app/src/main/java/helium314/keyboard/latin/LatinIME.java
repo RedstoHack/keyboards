@@ -980,6 +980,8 @@ public class LatinIME extends InputMethodService implements
         // view is not displayed we have no means of showing suggestions anyway, and if it is then
         // we want to show suggestions anyway.
         SettingsValues settingsValues = mSettings.getCurrent();
+        // while the private compose field is on, the host field is not what the input logic works on
+        if (helium314.keyboard.kryptos.KryptosBridge.composeActive()) return;
         if (isInputViewShown()
                 && mInputLogic.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd,
                 composingSpanStart, composingSpanEnd, settingsValues)) {
@@ -1047,6 +1049,32 @@ public class LatinIME extends InputMethodService implements
     /** commits what is being composed, so the text field can be changed from outside the input logic */
     public void kryptosPrepareEdit() {
         mInputLogic.finishInput();
+    }
+
+    @Override
+    public android.view.inputmethod.InputConnection getCurrentInputConnection() {
+        final android.view.inputmethod.InputConnection draft = helium314.keyboard.kryptos.KryptosBridge.composeConnection(this);
+        return draft != null ? draft : super.getCurrentInputConnection();
+    }
+
+    /** the host app's real input connection, even while the private compose field is active */
+    @Nullable
+    public android.view.inputmethod.InputConnection kryptosRealInputConnection() {
+        return super.getCurrentInputConnection();
+    }
+
+    @Nullable
+    public View kryptosKeyboardView() {
+        return mKeyboardSwitcher.getMainKeyboardView();
+    }
+
+    /** restarts the input logic, e.g. after the compose field was switched on or off */
+    public void kryptosRestartInput() {
+        final EditorInfo editorInfo = getCurrentInputEditorInfo();
+        if (editorInfo == null) return;
+        mInputLogic.finishInput();
+        onStartInputViewInternal(editorInfo, true);
+        helium314.keyboard.kryptos.ComposeField.INSTANCE.refresh(this);
     }
 
     public void kryptosRefreshToolbar() {

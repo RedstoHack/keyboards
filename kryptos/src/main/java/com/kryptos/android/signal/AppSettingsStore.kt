@@ -83,7 +83,7 @@ object AppSettingsStore {
         set(v) { prefs.edit().putBoolean("kb.sounds", v).apply() }
 
     var keyboardCompose: Boolean
-        get() = prefs.getBoolean("kb.compose", false)
+        get() = prefs.getBoolean("kb.compose", true)
         set(v) { prefs.edit().putBoolean("kb.compose", v).apply() }
 
     var keyboardComposeAuto: Boolean

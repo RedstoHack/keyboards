@@ -1035,6 +1035,61 @@ fun PromptDialog(
 }
 
 @Composable
+fun PassphraseDialog(
+    title: String,
+    placeholder: String,
+    confirmLabel: String,
+    wrong: String?,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var value by remember { mutableStateOf("") }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = K.surface,
+        titleContentColor = K.textPrimary,
+        textContentColor = K.textSecondary,
+        title = {
+            ObscuredTouchGuard()
+            Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        },
+        text = {
+            KTextField(
+                value, { value = it },
+                Modifier.fillMaxWidth(),
+                placeholder = placeholder,
+                password = true,
+                maxLines = 1,
+                error = wrong,
+            )
+        },
+        confirmButton = {
+            val enabled = value.isNotEmpty()
+            Text(
+                confirmLabel,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (enabled) K.accent else K.textSecondary,
+                modifier = Modifier
+                    .quietClickable(enabled = enabled) { onConfirm(value) }
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+            )
+        },
+        dismissButton = {
+            Text(
+                stringResource(com.kryptos.android.R.string.cancel),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                color = K.accent,
+                modifier = Modifier
+                    .quietClickable(onClick = onDismiss)
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+            )
+        },
+    )
+}
+
+@Composable
 fun ShareButton(text: String, plaintext: Boolean, modifier: Modifier = Modifier) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var confirm by remember { mutableStateOf(false) }

@@ -65,6 +65,7 @@ private fun setToolbarButtonActivatedState(button: ImageButton) {
         BACKGROUND_GATHERING -> useBackgroundGathering
         KRYPTOS_STEGO -> KryptosBridge.isStegoEnabled()
         KRYPTOS_SEND -> KryptosBridge.isSendAfterEncryptEnabled()
+        KRYPTOS_COMPOSE -> KryptosBridge.isComposeOn()
         else -> true
     }
 }
@@ -110,6 +111,7 @@ fun getCodeForToolbarKey(key: ToolbarKey) = Settings.getInstance().getCustomTool
     KRYPTOS_SEND -> KeyCode.KRYPTOS_SEND
     KRYPTOS_FILES -> KeyCode.KRYPTOS_FILES
     KRYPTOS_APP -> KeyCode.KRYPTOS_APP
+    KRYPTOS_COMPOSE -> KeyCode.KRYPTOS_COMPOSE
 }
 
 fun getCodeForToolbarKeyLongClick(key: ToolbarKey) = Settings.getInstance().getCustomToolbarLongpressCode(key) ?: when (key) {
@@ -143,7 +145,7 @@ enum class ToolbarKey {
     INCOGNITO, AUTOCORRECT, CLEAR_CLIPBOARD, CLOSE_HISTORY, EMOJI, LEFT, RIGHT, UP, DOWN, WORD_LEFT, WORD_RIGHT,
     PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING,
     // Kryptos: encryption / decryption / recipient / steganography mode / send after encrypt / files / manager
-    KRYPTOS_ENCRYPT, KRYPTOS_DECRYPT, KRYPTOS_CONTACT, KRYPTOS_STEGO, KRYPTOS_SEND, KRYPTOS_FILES, KRYPTOS_APP
+    KRYPTOS_ENCRYPT, KRYPTOS_DECRYPT, KRYPTOS_CONTACT, KRYPTOS_STEGO, KRYPTOS_SEND, KRYPTOS_FILES, KRYPTOS_APP, KRYPTOS_COMPOSE
 }
 
 enum class ToolbarMode {
@@ -154,7 +156,7 @@ val toolbarKeyStrings = entries.associateWithTo(EnumMap(ToolbarKey::class.java))
 
 val defaultToolbarPref by lazy {
     val default = listOf(
-        SETTINGS, VOICE, CLIPBOARD, KRYPTOS_ENCRYPT, KRYPTOS_DECRYPT, KRYPTOS_CONTACT, KRYPTOS_STEGO, KRYPTOS_SEND,
+        SETTINGS, VOICE, CLIPBOARD, KRYPTOS_COMPOSE, KRYPTOS_ENCRYPT, KRYPTOS_DECRYPT, KRYPTOS_CONTACT, KRYPTOS_STEGO, KRYPTOS_SEND,
         KRYPTOS_FILES, KRYPTOS_APP, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT
     )
     val others = entries.filterNot { it in default || it == CLOSE_HISTORY }
@@ -164,7 +166,7 @@ val defaultToolbarPref by lazy {
 
 // the two main Kryptos actions are pinned, i.e. always visible next to the suggestions
 val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {
-    it.name + Separators.KV + (it == KRYPTOS_ENCRYPT || it == KRYPTOS_DECRYPT)
+    it.name + Separators.KV + (it == KRYPTOS_ENCRYPT || it == KRYPTOS_DECRYPT || it == KRYPTOS_COMPOSE)
 }
 
 val defaultClipboardToolbarPref by lazy {

@@ -6,4 +6,24 @@
     <string name="kr_state_off">off</string>
     <string name="kryptos_pick_profile">Profile</string>
     <string name="kr_toolbar_files">Encrypted files</string>
+
+    <string name="kr_pc_title">Storage encryption</string>
+    <string name="kr_pc_builtin">Built-in</string>
+    <string name="kr_pc_use_pass">Protect with passphrase (Argon2)</string>
+    <string name="kr_pc_pass_hint">Passphrase</string>
+    <string name="kr_pc_pass_sub">The key is derived from the passphrase. Without it the profile cannot be opened. It is asked again after switching profiles.</string>
+    <string name="kr_pc_nopass_sub">A random key sealed by Android Keystore is used.</string>
+    <string name="kr_argon_title">Argon2 settings</string>
+    <string name="kr_argon_memory">Memory, MiB (8–512)</string>
+    <string name="kr_argon_iter">Iterations (1–20)</string>
+    <string name="kr_argon_par">Parallelism (1–8)</string>
+    <string name="kr_pc_locked">Profile “%1$s” is protected. Enter its passphrase.</string>
+    <string name="kr_pc_unlock">Unlock</string>
+    <string name="kr_pc_wrong">Wrong passphrase</string>
+    <string name="kryptos_settings_open">Kryptos encryption</string>
+    <string name="kryptos_settings_open_sub">Contacts, profiles, keys, files, storage encryption</string>
+
+    <string name="kr_compose_default">Private compose field by default</string>
+    <string name="kr_compose_default_sub">Text is typed into a field inside the keyboard, so messengers never see or save drafts of the unencrypted message. Encrypt puts only the ciphertext into the chat.</string>
+    <string name="kr_compose_hint">Message (stays inside the keyboard)</string>
 </resources>

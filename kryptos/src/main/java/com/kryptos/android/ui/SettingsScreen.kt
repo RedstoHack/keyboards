@@ -1428,6 +1428,7 @@ private fun KeyboardSettings(
     var serviceOn by remember { mutableStateOf(false) }
     var kbAutoDecrypt by remember { mutableStateOf(AppSettingsStore.keyboardAutoDecrypt) }
     var kbSendAfter by remember { mutableStateOf(AppSettingsStore.keyboardSendAfterEncrypt) }
+    var kbCompose by remember { mutableStateOf(AppSettingsStore.keyboardCompose) }
 
     LaunchedEffect(Unit) {
         serviceOn = withContext(Dispatchers.Default) { ScreenDecryptService.isSystemEnabled(context) }
@@ -1454,6 +1455,12 @@ private fun KeyboardSettings(
                 stringResource(R.string.settings_enable_keyboard),
                 icon = Icons.Default.Keyboard,
                 onClick = { openSystemSettings(context, Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
+            )
+            CardDivider()
+            ToggleRow(
+                stringResource(R.string.kr_compose_default), kbCompose,
+                subtitle = stringResource(R.string.kr_compose_default_sub),
+                onChange = { kbCompose = it; AppSettingsStore.keyboardCompose = it },
             )
             CardDivider()
             ToggleRow(stringResource(R.string.settings_kb_autodecrypt), kbAutoDecrypt, onChange = {

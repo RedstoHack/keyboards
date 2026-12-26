@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and lower: keep Kryptos keys, chats, files and settings out of backups.
-     (They are sealed with Android Keystore keys and would be useless after a restore anyway.) -->
-<full-backup-content>
-    <exclude domain="file" path="kryptos" />
-    <exclude domain="file" path="kryptos-history" />
-    <exclude domain="file" path="kryptos-files" />
-    <exclude domain="sharedpref" path="kryptos.settings.xml" />
-</full-backup-content>

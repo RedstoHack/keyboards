@@ -17,6 +17,7 @@ Enable and arrange them in *HeliBoard settings → Toolbar* like any other butto
 | Hide in text | toggle steganography (message hidden in ordinary text) | cycle mode (words / sentences / letters) |
 | Send after encrypt | toggle automatic sending | - |
 | Files | send an encrypted file (gallery / files) | open the manager |
+| Private compose field | toggle the in-keyboard message field (text never reaches the messenger as a draft) | - |
 | Kryptos manager | opens the Kryptos app screen | - |
 
 ## Building
@@ -178,3 +179,12 @@ This project is funded through [NGI Mobifree Fund](https://nlnet.nl/mobifree), a
 [<img src="https://nlnet.nl/logo/banner.png" alt="NLnet foundation logo" width="20%" />](https://nlnet.nl)
 
 Further the project benefits from donations provided by many users (thank you all!).
+
+
+## Single app, profile encryption, compose field
+
+* One launcher icon (HeliBoard). Kryptos opens from **HeliBoard settings > Kryptos encryption** or from the toolbar.
+* New profiles can use a storage cipher: built-in (Android Keystore AES-GCM), AES-256-GCM, ChaCha20-Poly1305 or
+  XChaCha20-Poly1305, optionally keyed by a passphrase through **Argon2id/i/d** (memory, iterations, parallelism).
+  A passphrase-protected profile asks for the passphrase again after switching to another profile.
+* Private compose field: text is typed into a field inside the keyboard; only the ciphertext is committed to the app.

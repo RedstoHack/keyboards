@@ -330,14 +330,27 @@ object SecureStore {
         }
 
     @Synchronized
-    fun read(name: String): ByteArray? = decryptFile(file(name))
+    fun read(name: String): ByteArray? = unwrapProfile(name, decryptFile(file(name)))
+
+    /** Sealed-store read without the per-profile cipher layer. */
+    @Synchronized
+    fun readRaw(name: String): ByteArray? = decryptFile(file(name))
+
+    private fun unwrapProfile(name: String, data: ByteArray?): ByteArray? {
+        if (data == null) return null
+        if (!ProfileCrypto.isWrapped(data)) return data
+        return ProfileCrypto.unwrapIfNeeded(name, data)
+    }
 
     @Synchronized
     fun readStrict(name: String): ByteArray? {
         val f = file(name)
         if (!f.exists()) return null
-        return decryptFile(f)
+        val raw = decryptFile(f)
             ?: throw IllegalStateException("SecureStore: '$name' exists but cannot be decrypted (device locked or Keystore unavailable)")
+        if (!ProfileCrypto.isWrapped(raw)) return raw
+        return ProfileCrypto.unwrapIfNeeded(name, raw)
+            ?: throw IllegalStateException("SecureStore: '$name' cannot be opened with the profile cipher")
     }
 
     private fun decryptFile(f: File): ByteArray? {
@@ -380,7 +393,10 @@ object SecureStore {
     }
 
     @Synchronized
-    fun write(name: String, data: ByteArray) {
+    fun write(name: String, data: ByteArray) = writeRaw(name, ProfileCrypto.wrapIfNeeded(name, data))
+
+    @Synchronized
+    fun writeRaw(name: String, data: ByteArray) {
         val target = file(name)
         val blob = try {
             SealedBlob.seal(dataKey(create = true)!!, data, context(target.name))

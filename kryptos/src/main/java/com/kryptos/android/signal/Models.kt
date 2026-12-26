@@ -32,7 +32,13 @@ object B64 : KSerializer<ByteArray> {
 typealias Blob = @Serializable(with = B64::class) ByteArray
 
 @Serializable
-data class Profile(var id: String = UUID.randomUUID().toString(), var name: String) {
+data class Profile(
+    var id: String = UUID.randomUUID().toString(),
+    var name: String,
+    var cipher: String = "builtin",
+    var kdf: String = "",
+    var salt: String = "",
+) {
     override fun toString(): String = "Profile(id=$id)"
 }
 
